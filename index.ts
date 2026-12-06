@@ -335,19 +335,19 @@ export function jsonToProtobuf(json: ProjectJson): Uint8Array {
             tempo: t.tempo,
             videoTransparency: t.videoTransparency,
             videoState: t.videoState,
-            textToSpeechLanguage: t.textToSpeechLanguage ?? undefined,
+            textToSpeechLanguage: t.textToSpeechLanguage || undefined,
             visible: t.visible,
             extensionData: {},
         };
 
-        for (const [key, value] of Object.entries(t.extensionData ?? {})) {
+        for (const [key, value] of Object.entries(t.extensionData || {})) {
             newtarget.extensionData[key] = {
                 data: castToString(value),
                 parse: typeof value !== "string",
             };
         }
 
-        for (const [key, v] of Object.entries(t.variables ?? {})) {
+        for (const [key, v] of Object.entries(t.variables || {})) {
             newtarget.variables[key] = {
                 name: v[0],
                 value: castToString(v[1]),
@@ -356,7 +356,7 @@ export function jsonToProtobuf(json: ProjectJson): Uint8Array {
             };
         }
 
-        for (const [key, l] of Object.entries(t.lists ?? {})) {
+        for (const [key, l] of Object.entries(t.lists || {})) {
             newtarget.lists[key] = {
                 name: l[0],
                 value: l[1].map((item) => ({
@@ -366,7 +366,7 @@ export function jsonToProtobuf(json: ProjectJson): Uint8Array {
             };
         }
 
-        for (const [blockId, b] of Object.entries(t.blocks ?? {})) {
+        for (const [blockId, b] of Object.entries(t.blocks || {})) {
             if (Array.isArray(b)) {
                 newtarget.blocks[blockId] = {
                     is_variable_reporter: true,
@@ -423,18 +423,18 @@ export function jsonToProtobuf(json: ProjectJson): Uint8Array {
                 };
             }
 
-            for (const [input, value] of Object.entries(b.inputs ?? {})) {
+            for (const [input, value] of Object.entries(b.inputs || {})) {
                 newBlock.inputs![input] = JSON.stringify(value);
             }
 
-            for (const [field, value] of Object.entries(b.fields ?? {})) {
+            for (const [field, value] of Object.entries(b.fields || {})) {
                 newBlock.fields![field] = JSON.stringify(value);
             }
 
             newtarget.blocks[blockId] = newBlock;
         }
 
-        for (const [commentId, c] of Object.entries(t.comments ?? {})) {
+        for (const [commentId, c] of Object.entries(t.comments || {})) {
             newtarget.comments![commentId] = {
                 blockId: c.blockId,
                 x: Math.round(c.x || 0),
@@ -446,7 +446,7 @@ export function jsonToProtobuf(json: ProjectJson): Uint8Array {
             };
         }
 
-        for (const c of t.costumes ?? []) {
+        for (const c of t.costumes || []) {
             newtarget.costumes!.push({
                 assetId: c.assetId,
                 name: c.name,
@@ -458,7 +458,7 @@ export function jsonToProtobuf(json: ProjectJson): Uint8Array {
             });
         }
 
-        for (const s of t.sounds ?? []) {
+        for (const s of t.sounds || []) {
             newtarget.sounds!.push({
                 assetId: s.assetId,
                 name: s.name,
@@ -472,7 +472,7 @@ export function jsonToProtobuf(json: ProjectJson): Uint8Array {
         newjson.targets.push(newtarget);
     }
 
-    for (const m of json.monitors ?? []) {
+    for (const m of json.monitors || []) {
         newjson.monitors.push({
             id: m.id,
             mode: m.mode,
@@ -493,7 +493,7 @@ export function jsonToProtobuf(json: ProjectJson): Uint8Array {
         });
     }
 
-    for (const [key, value] of Object.entries(json.extensionData ?? {})) {
+    for (const [key, value] of Object.entries(json.extensionData || {})) {
         newjson.extensionData[key] = {
             data: castToString(value),
             parse: typeof value !== "string",
@@ -502,7 +502,9 @@ export function jsonToProtobuf(json: ProjectJson): Uint8Array {
 
     const verify = project.verify(newjson);
     if (verify) {
-        (globalThis as { alert?: (message: string) => void }).alert?.(verify);
+        if (globalThis.alert) {
+            globalThis.alert(verify);
+        }
         throw new Error(verify);
     }
 
@@ -564,7 +566,7 @@ export function protobufToJson(buffer: Uint8Array): ProjectJson {
             extensionData: target.noParseExtensionData || {},
         };
 
-        for (const [key, ext] of Object.entries(target.extensionData ?? {})) {
+        for (const [key, ext] of Object.entries(target.extensionData || {})) {
             if (ext.parse) {
                 newTarget.extensionData[key] = JSON.parse(ext.data);
             } else {
@@ -580,12 +582,12 @@ export function protobufToJson(buffer: Uint8Array): ProjectJson {
             delete newTarget.rotationStyle;
         }
 
-        for (const [key, v] of Object.entries(target.variables ?? {})) {
+        for (const [key, v] of Object.entries(target.variables || {})) {
             const val: JsonValue = v.isObject ? JSON.parse(v.value) : v.value;
             newTarget.variables[key] = [v.name, val, v.cloud];
         }
 
-        for (const [key, l] of Object.entries(target.lists ?? {})) {
+        for (const [key, l] of Object.entries(target.lists || {})) {
             let newValues: JsonValue[] | undefined;
             if (l.value) {
                 newValues = l.value.map((item) =>
@@ -598,7 +600,7 @@ export function protobufToJson(buffer: Uint8Array): ProjectJson {
             newTarget.lists[key] = [l.name, newValues || []];
         }
 
-        for (const [blockId, b] of Object.entries(target.blocks ?? {})) {
+        for (const [blockId, b] of Object.entries(target.blocks || {})) {
             if (b.is_variable_reporter && b.varReporterBlock) {
                 const r = b.varReporterBlock;
                 newTarget.blocks[blockId] = [
@@ -648,11 +650,11 @@ export function protobufToJson(buffer: Uint8Array): ProjectJson {
                 };
             }
 
-            for (const [input, value] of Object.entries(b.inputs ?? {})) {
+            for (const [input, value] of Object.entries(b.inputs || {})) {
                 newBlock.inputs[input] = JSON.parse(value);
             }
 
-            for (const [field, value] of Object.entries(b.fields ?? {})) {
+            for (const [field, value] of Object.entries(b.fields || {})) {
                 newBlock.fields[field] = JSON.parse(value);
             }
 
@@ -662,7 +664,7 @@ export function protobufToJson(buffer: Uint8Array): ProjectJson {
         newJson.targets.push(newTarget);
     }
 
-    for (const m of json.monitors ?? []) {
+    for (const m of json.monitors || []) {
         const newMonitor: Monitor = {
             id: m.id,
             mode: m.mode,
@@ -685,7 +687,7 @@ export function protobufToJson(buffer: Uint8Array): ProjectJson {
         newJson.monitors.push(newMonitor);
     }
 
-    for (const [key, ext] of Object.entries(json.extensionData ?? {})) {
+    for (const [key, ext] of Object.entries(json.extensionData || {})) {
         if (ext.parse) {
             newJson.extensionData[key] = JSON.parse(ext.data);
         } else {
@@ -693,7 +695,7 @@ export function protobufToJson(buffer: Uint8Array): ProjectJson {
         }
     }
 
-    for (const [key, url] of Object.entries(json.extensionURLs ?? {})) {
+    for (const [key, url] of Object.entries(json.extensionURLs || {})) {
         newJson.extensionURLs![key] = url;
     }
 

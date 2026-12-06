@@ -1,6 +1,6 @@
 {
     "name": "pmp-protobuf",
-    "version": "1.9.0",
+    "version": "1.9.1",
     "description": "Interact with the format of PMPs and their protobuf counterpart.",
     "scripts": {
         "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
